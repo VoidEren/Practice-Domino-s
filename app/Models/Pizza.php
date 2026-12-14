@@ -32,11 +32,11 @@ class Pizza extends Model
 
     public function getChefAttribute(): string
     {
-        return $this->user->name;
+        return $this->user?->name ?? 'Unknown';
     }
 
     public function getLastUpdatedAttribute(): string
     {
-        return $this->updated_at->diffForHumans();
+        return $this->updated_at?->diffForHumans() ?? '';
     }
 }

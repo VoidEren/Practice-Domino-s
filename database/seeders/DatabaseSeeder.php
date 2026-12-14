@@ -16,5 +16,11 @@ class DatabaseSeeder extends Seeder
     {
         User::factory(10)->create();
         Pizza::factory(20)->create();
+
+        // Usuario de prueba para iniciar sesión (contraseña: password)
+        User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+        ]);
     }
 }

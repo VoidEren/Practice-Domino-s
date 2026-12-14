@@ -1,4 +1,4 @@
-    import InputError from '@/Components/InputError';
+import InputError from '@/Components/InputError';
 import InputLabel from '@/Components/InputLabel';
 import PrimaryButton from '@/Components/PrimaryButton';
 import TextInput from '@/Components/TextInput';
@@ -11,14 +11,14 @@ export default function UpdatePizzaOrderForm({ pizza, className = '' }) {
     const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
         size: pizza.size,
         crust: pizza.crust,
-        toppings: pizza.toppings.join(', '),
+        toppings: (pizza.toppings ?? []).join(', '),
         status: pizza.status
     });
 
     const submit = (e) => {
         e.preventDefault();
 
-        patch(route('pizzas.update', pizza.id));
+        patch(route('pizzas.update', pizza.id), { preserveScroll: true });
     };
 
     const statusOptions = [
@@ -35,7 +35,7 @@ export default function UpdatePizzaOrderForm({ pizza, className = '' }) {
                 <h2 className="text-lg font-medium text-gray-900">Order Information</h2>
 
                 <p className="mt-1 text-sm text-gray-600">
-                    Update your account's profile information and email address.
+                    Update the current status of this pizza order.
                 </p>
             </header>
 
