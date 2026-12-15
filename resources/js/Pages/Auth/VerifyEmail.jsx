@@ -7,38 +7,35 @@ export default function VerifyEmail({ status }) {
 
     const submit = (e) => {
         e.preventDefault();
-
         post(route('verification.send'));
     };
 
     return (
-        <GuestLayout>
-            <Head title="Email Verification" />
-
-            <div className="mb-4 text-sm text-gray-600">
-                Thanks for signing up! Before getting started, could you verify your email address by clicking on the
-                link we just emailed to you? If you didn't receive the email, we will gladly send you another.
-            </div>
+        <GuestLayout
+            title="Verifica tu correo 📬"
+            subtitle="Te enviamos un enlace de verificación. Haz clic en él para activar tu cuenta."
+        >
+            <Head title="Verificar correo" />
 
             {status === 'verification-link-sent' && (
-                <div className="mb-4 font-medium text-sm text-green-600">
-                    A new verification link has been sent to the email address you provided during registration.
+                <div className="mb-4 rounded-xl bg-basil-50 px-4 py-3 text-sm font-bold text-basil-700">
+                    Enviamos un nuevo enlace de verificación a tu correo.
                 </div>
             )}
 
-            <form onSubmit={submit}>
-                <div className="mt-4 flex items-center justify-between">
-                    <PrimaryButton disabled={processing}>Resend Verification Email</PrimaryButton>
+            <form onSubmit={submit} className="space-y-4">
+                <PrimaryButton className="w-full py-3" disabled={processing}>
+                    Reenviar correo de verificación
+                </PrimaryButton>
 
-                    <Link
-                        href={route('logout')}
-                        method="post"
-                        as="button"
-                        className="underline text-sm text-gray-600 hover:text-gray-900 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-                    >
-                        Log Out
-                    </Link>
-                </div>
+                <Link
+                    href={route('logout')}
+                    method="post"
+                    as="button"
+                    className="w-full text-center text-sm font-extrabold text-crust-600 hover:text-tomato-600"
+                >
+                    Cerrar sesión
+                </Link>
             </form>
         </GuestLayout>
     );

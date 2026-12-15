@@ -1,63 +1,86 @@
-import GuestLayout from "@/Layouts/GuestLayout";
-import { Head, router } from "@inertiajs/react";
-import { useEffect } from "react";
-import PizzaStatus from "@/Pages/Pizzas/Partials/PizzaStatus.jsx";
+import { useEffect } from 'react';
+import { Head, router } from '@inertiajs/react';
+import PublicLayout from '@/Layouts/PublicLayout';
+import PizzaStatus from '@/Pages/Pizzas/Partials/PizzaStatus.jsx';
+import { crustLabel, findStatus, sizeLabel, toppingLabel } from '@/lib/orders';
 
 export default function Show({ pizza }) {
+    // Seguimiento en tiempo real
     useEffect(() => {
         const interval = setInterval(() => {
-            router.reload({ only: ["pizza"] });
+            router.reload({ only: ['pizza'] });
         }, 3000);
         return () => clearInterval(interval);
     }, []);
 
+    const status = findStatus(pizza.status);
+    const ready = pizza.status === 'Ready';
+
     return (
-        <div className="max-w-3xl mx-auto py-12 px-6 bg-gradient-to-r from-blue-50 to-indigo-50 shadow-lg rounded-lg">
-            <div className="flex flex-col items-center justify-center py-8">
-                <svg
-                    className="w-24 h-24 animate-bounce text-blue-600"
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 512 512"
-                >
-                    <path
-                        d="M0 0h512v512H0z"
-                        fill="currentColor"
-                        fillOpacity="0.1"
-                    ></path>
-                    <g transform="translate(0,0)">
-                        <path
-                            d="M74.5 36A38.5 38.5 0 0 0 36 74.5v363A38.5 38.5 0 0 0 74.5 476h363a38.5 38.5 0 0 0 38.5-38.5v-363A38.5 38.5 0 0 0 437.5 36h-363zm316.97 36.03A50 50 0 0 1 440 122a50 50 0 0 1-100 0 50 50 0 0 1 51.47-49.97zM256 206a50 50 0 0 1 0 100 50 50 0 0 1 0-100zM123.47 340.03A50 50 0 0 1 172 390a50 50 0 0 1-100 0 50 50 0 0 1 51.47-49.97z"
-                            fill="currentColor"
-                            fillOpacity="1"
-                        ></path>
-                    </g>
-                </svg>
-                <h1 className="text-2xl font-bold text-gray-700 mt-4">
-                    Order #{pizza.id}
-                </h1>
-            </div>
+        <PublicLayout>
+            <Head title={`Pedido #${pizza.id}`} />
 
-            <Head title={`Order #${pizza.id}`} />
+            <div className="bg-pizza-dots bg-dots">
+                <div className="mx-auto max-w-3xl px-4 py-10 sm:px-6 sm:py-16">
+                    <div className="card overflow-hidden">
+                        {/* Encabezado */}
+                        <div
+                            className={`relative px-6 py-10 text-center text-white ${
+                                ready
+                                    ? 'bg-gradient-to-br from-basil-500 to-basil-700'
+                                    : 'bg-gradient-to-br from-tomato-500 via-tomato-600 to-tomato-700'
+                            }`}
+                        >
+                            <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wider ring-1 ring-white/30">
+                                <span className="h-2 w-2 animate-pulse rounded-full bg-cheese-300" />
+                                Seguimiento en vivo
+                            </span>
+                            <div className={`mt-4 text-7xl ${ready ? '' : 'animate-bounce'}`} aria-hidden="true">
+                                🍕
+                            </div>
+                            <h1 className="mt-2 font-display text-3xl font-bold sm:text-4xl">Pedido #{pizza.id}</h1>
+                            <p className="mt-1 text-lg font-bold text-cheese-200">
+                                {status.icon} {status.label}
+                            </p>
+                        </div>
 
-            <div className="mt-6">
-                <PizzaStatus currentStatus={pizza.status}></PizzaStatus>
-            </div>
+                        <div className="space-y-8 p-6 sm:p-8">
+                            <PizzaStatus currentStatus={pizza.status} />
 
-            <div className="mt-8 text-center">
-                <p className="text-lg text-gray-600">
-                    <span className="font-bold text-blue-700">
-                        {pizza.chef}
-                    </span>{" "}
-                    started
-                    <span className="font-semibold text-indigo-600 mx-1">
-                        {pizza.status.toLowerCase()}
-                    </span>
-                    your order on{" "}
-                    <span className="underline text-blue-500 font-medium">
-                        {pizza.last_updated}
-                    </span>
-                </p>
+                            <div className="rounded-2xl bg-cream-100 p-5 ring-1 ring-cream-200">
+                                <p className="text-center text-sm font-semibold text-crust-700">
+                                    <span className="font-extrabold text-tomato-600">{pizza.chef}</span> actualizó tu
+                                    pedido <span className="font-extrabold text-crust-900">{pizza.last_updated}</span>
+                                </p>
+                            </div>
+
+                            <div>
+                                <h2 className="font-display text-lg font-semibold text-crust-900">Tu pizza</h2>
+                                <div className="mt-3 flex flex-wrap gap-2">
+                                    <span className="rounded-full bg-tomato-50 px-3 py-1 text-sm font-bold text-tomato-700 ring-1 ring-tomato-200">
+                                        {sizeLabel(pizza.size)}
+                                    </span>
+                                    <span className="rounded-full bg-tomato-50 px-3 py-1 text-sm font-bold text-tomato-700 ring-1 ring-tomato-200">
+                                        Orilla {crustLabel(pizza.crust).toLowerCase()}
+                                    </span>
+                                    {(pizza.toppings ?? []).map((t) => (
+                                        <span
+                                            key={t}
+                                            className="rounded-full bg-cheese-100 px-3 py-1 text-sm font-bold text-crust-800 ring-1 ring-cheese-300"
+                                        >
+                                            {toppingLabel(t)}
+                                        </span>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p className="mt-6 text-center text-xs font-semibold text-crust-500">
+                        Esta página se actualiza sola. No necesitas recargarla.
+                    </p>
+                </div>
             </div>
-        </div>
+        </PublicLayout>
     );
 }

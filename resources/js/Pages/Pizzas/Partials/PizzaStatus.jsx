@@ -1,46 +1,52 @@
+import { findStatus, statusIndex, ORDER_STATUSES } from '@/lib/orders';
+
+/** Barra de progreso del pedido (vista del cliente). */
 export default function PizzaStatus({ currentStatus }) {
-    const statuses = [
-        'Ordered',
-        'Prepping',
-        'Baking',
-        'Checking',
-        'Ready'
-    ];
-
-    const getClass = (status, index) => {
-        let baseClasses = 'w-1/5 bg-gradient-to-b flex items-center justify-center h-20 border-r-2 transition-all';
-
-        if (index === 0) {
-            baseClasses += ' rounded-l-full';
-        }
-
-        if (index === (statuses.length - 1)) {
-            baseClasses = baseClasses.replace('border-r-2', 'rounded-r-full');
-        }
-
-        if (status === currentStatus) {
-            baseClasses = baseClasses.replace('border-r-2', '');
-
-            return `${baseClasses} from-red-500 to-red-600 scale-110 rounded shadow-lg`;
-        }
-
-        if (statuses.indexOf(currentStatus) > index) {
-            return `${baseClasses} from-blue-500 to-blue-600 border-blue-700`;
-        }
-
-        return `${baseClasses} from-blue-300 to-blue-400 border-blue-500`;
-    };
+    const current = statusIndex(currentStatus);
+    const progress = (Math.max(current, 0) / (ORDER_STATUSES.length - 1)) * 100;
 
     return (
-        <div className="flex border-4 border-blue-200 rounded-full">
-            {statuses.map((status, index) =>
-                <div key={index} className={getClass(status, index)}>
-                    <p className="uppercase font-medium italic text-white drop-shadow text-center">
-                        <span className="block text-3xl font-bold not-italic leading-none">{index + 1}</span>
-                        {status}
-                    </p>
-                </div>
-            )}
+        <div>
+            {/* Línea de progreso */}
+            <div className="relative">
+                <div className="absolute left-[10%] right-[10%] top-6 h-2 rounded-full bg-cream-200" />
+                <div
+                    className="absolute left-[10%] top-6 h-2 rounded-full bg-gradient-to-r from-cheese-400 to-tomato-500 transition-all duration-700"
+                    style={{ width: `${progress * 0.8}%` }}
+                />
+
+                <ol className="relative grid grid-cols-5">
+                    {ORDER_STATUSES.map((s, i) => {
+                        const done = i < current;
+                        const active = i === current;
+
+                        return (
+                            <li key={s.value} className="flex flex-col items-center text-center">
+                                <span
+                                    className={`grid h-14 w-14 place-items-center rounded-full border-4 text-2xl transition-all duration-500 ${
+                                        active
+                                            ? 'scale-110 border-tomato-500 bg-tomato-600 shadow-warm'
+                                            : done
+                                              ? 'border-cheese-400 bg-cheese-300'
+                                              : 'border-cream-300 bg-white grayscale'
+                                    }`}
+                                >
+                                    {done ? '✓' : s.icon}
+                                </span>
+                                <span
+                                    className={`mt-2 text-xs font-extrabold uppercase tracking-wide sm:text-sm ${
+                                        active ? 'text-tomato-600' : done ? 'text-crust-800' : 'text-crust-500'
+                                    }`}
+                                >
+                                    {s.label}
+                                </span>
+                            </li>
+                        );
+                    })}
+                </ol>
+            </div>
+
+            <p className="mt-6 text-center font-semibold text-crust-700">{findStatus(currentStatus).description}</p>
         </div>
     );
 }

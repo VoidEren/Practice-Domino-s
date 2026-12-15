@@ -1,4 +1,5 @@
 {
+    "name": "pizza-store",
     "private": true,
     "type": "module",
     "scripts": {

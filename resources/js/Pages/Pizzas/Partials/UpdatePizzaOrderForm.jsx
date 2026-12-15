@@ -1,106 +1,93 @@
-import InputError from '@/Components/InputError';
-import InputLabel from '@/Components/InputLabel';
-import PrimaryButton from '@/Components/PrimaryButton';
-import TextInput from '@/Components/TextInput';
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { useForm } from '@inertiajs/react';
 import { Transition } from '@headlessui/react';
-import SelectInput from "@/Components/SelectInput.jsx";
+import InputError from '@/Components/InputError';
+import PrimaryButton from '@/Components/PrimaryButton';
+import { ORDER_STATUSES, statusIndex } from '@/lib/orders';
 
 export default function UpdatePizzaOrderForm({ pizza, className = '' }) {
-
-    const { data, setData, patch, errors, processing, recentlySuccessful } = useForm({
-        size: pizza.size,
-        crust: pizza.crust,
-        toppings: (pizza.toppings ?? []).join(', '),
-        status: pizza.status
+    const { data, setData, setDefaults, patch, errors, processing, recentlySuccessful, isDirty } = useForm({
+        status: pizza.status,
     });
 
     const submit = (e) => {
         e.preventDefault();
-
-        patch(route('pizzas.update', pizza.id), { preserveScroll: true });
+        patch(route('pizzas.update', pizza.id), {
+            preserveScroll: true,
+            onSuccess: () => setDefaults(),
+        });
     };
 
-    const statusOptions = [
-        'Ordered',
-        'Prepping',
-        'Baking',
-        'Checking',
-        'Ready'
-    ];
+    const current = statusIndex(data.status);
+    const next = ORDER_STATUSES[current + 1];
 
     return (
-        <section className={className}>
-            <header>
-                <h2 className="text-lg font-medium text-gray-900">Order Information</h2>
+        <form onSubmit={submit} className={`space-y-5 ${className}`}>
+            <p className="text-sm font-semibold text-crust-600">
+                Elige la etapa en la que está la pizza. El cliente verá el cambio en su pantalla de seguimiento.
+            </p>
 
-                <p className="mt-1 text-sm text-gray-600">
-                    Update the current status of this pizza order.
-                </p>
-            </header>
+            <div className="grid gap-3 sm:grid-cols-2">
+                {ORDER_STATUSES.map((s, i) => {
+                    const selected = data.status === s.value;
+                    const done = i < current;
 
-            <form onSubmit={submit} className="mt-6 space-y-6">
-                <div>
-                    <InputLabel htmlFor="size" value="Size" />
+                    return (
+                        <button
+                            key={s.value}
+                            type="button"
+                            onClick={() => setData('status', s.value)}
+                            className={`flex items-center gap-3 rounded-2xl border-2 p-3 text-left transition ${
+                                selected
+                                    ? 'border-tomato-500 bg-tomato-50 shadow-warm'
+                                    : done
+                                      ? 'border-cheese-300 bg-cheese-50'
+                                      : 'border-cream-200 bg-white hover:border-cheese-300 hover:bg-cheese-50'
+                            }`}
+                            aria-pressed={selected}
+                        >
+                            <span
+                                className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl text-xl ${
+                                    selected ? 'bg-tomato-600' : done ? 'bg-cheese-300' : 'bg-cream-100'
+                                }`}
+                            >
+                                {s.icon}
+                            </span>
+                            <span className="min-w-0">
+                                <span className="block font-display font-semibold text-crust-900">
+                                    {i + 1}. {s.label}
+                                </span>
+                                <span className="block text-xs font-semibold text-crust-600">{s.description}</span>
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
 
-                    <TextInput
-                        id="size"
-                        className="mt-1 block w-full"
-                        value={data.size}
-                        disabled
-                    />
-                </div>
+            <InputError message={errors.status} />
 
-                <div>
-                    <InputLabel htmlFor="crust" value="Crust" />
+            <div className="flex flex-wrap items-center gap-3 border-t border-cream-200 pt-5">
+                <PrimaryButton disabled={processing || !isDirty}>Guardar estado</PrimaryButton>
 
-                    <TextInput
-                        id="crust"
-                        className="mt-1 block w-full"
-                        value={data.crust}
-                        disabled
-                    />
-                </div>
-
-                <div>
-                    <InputLabel htmlFor="toppings" value="Toppings" />
-
-                    <TextInput
-                        id="name"
-                        className="mt-1 block w-full"
-                        value={data.toppings}
-                        disabled
-                    />
-                </div>
-
-                <div>
-                    <InputLabel htmlFor="status" value="Status" />
-
-                    <SelectInput
-                        id="status"
-                        className="mt-1 block w-full"
-                        options={statusOptions}
-                        value={data.status}
-                        onChange={(e) => setData('status', e.target.value)}
-                    />
-
-                    <InputError className="mt-2" message={errors.status} />
-                </div>
-
-                <div className="flex items-center gap-4">
-                    <PrimaryButton disabled={processing}>Save Changes</PrimaryButton>
-
-                    <Transition
-                        show={recentlySuccessful}
-                        enter="transition ease-in-out"
-                        enterFrom="opacity-0"
-                        leave="transition ease-in-out"
-                        leaveTo="opacity-0"
+                {next && !isDirty && (
+                    <button
+                        type="button"
+                        onClick={() => setData('status', next.value)}
+                        className="rounded-full bg-cheese-100 px-4 py-2 text-sm font-extrabold text-crust-800 ring-1 ring-cheese-300 transition hover:bg-cheese-200"
                     >
-                        <p className="text-sm text-gray-600">Saved.</p>
-                    </Transition>
-                </div>
-            </form>
-        </section>
+                        Avanzar a “{next.label}” {next.icon}
+                    </button>
+                )}
+
+                <Transition
+                    show={recentlySuccessful}
+                    enter="transition ease-in-out"
+                    enterFrom="opacity-0"
+                    leave="transition ease-in-out"
+                    leaveTo="opacity-0"
+                >
+                    <p className="text-sm font-extrabold text-basil-600">✓ Estado actualizado</p>
+                </Transition>
+            </div>
+        </form>
     );
 }

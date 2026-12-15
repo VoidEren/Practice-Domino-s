@@ -8,6 +8,20 @@ beforeEach(function () {
     $this->pizza = Pizza::factory()->create(['user_id' => $this->user->id, 'status' => 'Ordered']);
 });
 
+test('dashboard shows live stats', function () {
+    $this->actingAs($this->user)
+        ->get('/dashboard')
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Dashboard')
+            ->where('stats.total', 1)
+            ->where('stats.active', 1)
+            ->where('stats.by_status.Ordered', 1)
+            ->has('recent', 1)
+            ->where('shop.active_orders', 1)
+        );
+});
+
 test('pizzas list is displayed for authenticated users', function () {
     $this->actingAs($this->user)->get('/pizzas')->assertOk();
 });
